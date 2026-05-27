@@ -1104,6 +1104,64 @@ function renderCourses(categoryKey) {
   }
 }
 
+// Devuelve una imagen basada en el nombre: si el profesor tiene `img` la usa,
+// si no, infiere género por el primer nombre (terminación en 'a' -> mujer)
+// y retorna una imagen por defecto existente en la carpeta `imagenes/`.
+function getImageForName(name) {
+  if (!name) return 'imagenes/Andres-Torres.png';
+  const first = name.split(' ')[0].toLowerCase();
+
+  // Lista de imágenes disponibles (se revisaron los archivos en /imagenes)
+  const defaultMale = 'imagenes/Andres-Torres.png';
+  const defaultFemale = 'imagenes/Valentina-Cruz.png';
+
+  // Heurística simple: si el nombre termina en 'a' -> femenino
+  if (first.endsWith('a')) return defaultFemale;
+  return defaultMale;
+}
+
+// Normaliza nombres: minusculas y sin acentos para comparar
+function normalizeName(s) {
+  if (!s) return '';
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^a-z\s]/g, '')
+    .trim();
+}
+
+// Asigna imágenes específicas a los profesores de la categoría 'design'
+function assignDesignTeacherImages() {
+  if (!COURSES_DB || !COURSES_DB.design) return;
+
+  // Mapeo manual (usar los archivos disponibles en /imagenes)
+  const mapping = {
+    'valentina cruz': 'imagenes/Valentina-Cruz.png',
+    'miguel rojas': 'imagenes/Miguel-Rojas.png',
+    'diana morales': 'imagenes/Diana-Morales.png',
+    'andres ruiz': 'imagenes/Andres-Torres.png',
+    'sebastian torres': 'imagenes/Miguel-Rojas.png',
+    'camila herrera': 'imagenes/Valentina-Cruz.png',
+    'natalia vargas': 'imagenes/Valentina-Cruz.png',
+    'maria fernanda lopez': 'imagenes/Valentina-Cruz.png',
+    'alejandro castro': 'imagenes/Carlos-Mendoza.png',
+    'juan perez': 'imagenes/Andres-Torres.png',
+    'camilo sanchez': 'imagenes/Camilo-Sanchez.png'
+  };
+
+  const courses = COURSES_DB.design.courses;
+  courses.forEach(c => {
+    const tname = normalizeName(c.teacher && c.teacher.name);
+    if (tname && mapping[tname]) {
+      c.teacher.img = mapping[tname];
+    } else {
+      // fallback: inferir por género (si es femenino usar Valentina-Cruz)
+      c.teacher.img = getImageForName(c.teacher && c.teacher.name);
+    }
+  });
+}
+
 function initCourses() {
   document.getElementById("back-from-equipo")
     .addEventListener("click", function () {
@@ -1130,11 +1188,15 @@ function renderCourseDetail(course) {
   document.getElementById("teacher-name").textContent = course.teacher.name;
   document.getElementById("teacher-bio").textContent = course.teacher.bio;
 
-  // Simplificado: usar placeholder remoto para el avatar (evita rutas rotas)
+  // Asignar imagen del profesor desde la carpeta `imagenes/` si existe,
+  // si no existe `teacher.img` se infiere por género con `getImageForName`.
   const teacherImg = document.getElementById("teacher-img");
   teacherImg.alt = course.teacher.name;
   teacherImg.onerror = null;
-  teacherImg.src = 'https://via.placeholder.com/160?text=Profesor';
+  const imgSrc = course.teacher.img && course.teacher.img.trim()
+    ? course.teacher.img
+    : getImageForName(course.teacher.name);
+  teacherImg.src = imgSrc;
 }
 
 function initDetail() {
@@ -1316,6 +1378,19 @@ document.addEventListener("DOMContentLoaded", function () {
     console.error("❌ Error en initLogoutModal:", error);
   }
 
+  try {
+    removeTeamImages();
+    console.log("✅ removeTeamImages completado");
+  } catch (error) {
+    console.error("❌ Error en removeTeamImages:", error);
+  }
+  try {
+    assignDesignTeacherImages();
+    console.log('✅ assignDesignTeacherImages completado');
+  } catch (err) {
+    console.error('❌ Error en assignDesignTeacherImages', err);
+  }
+
   showView("view-login");
   console.log("✅ EDUCLIC inicializado correctamente.");
 });
@@ -1323,6 +1398,84 @@ document.addEventListener("DOMContentLoaded", function () {
 function irAEquipo() {
   showView("view-equipo");
   cargarEquipo();
+}
+
+// Inicia el switcher de la sección 'Sobre Nosotros': crea un select desplegable
+function initEquipoSwitcher() {
+  const switcher = document.querySelector('#view-equipo .category-switcher');
+  if (!switcher) return;
+
+  // Ocultar los botones existentes (no modificamos el HTML original, solo los ocultamos)
+  const btns = switcher.querySelectorAll('.btn-switch');
+  btns.forEach(b => b.style.display = 'none');
+
+  // Evitar crear el select si ya existe (por recargas múltiples)
+  if (document.getElementById('equipo-course-select')) return;
+
+  // Crear el select desplegable
+  const select = document.createElement('select');
+  select.id = 'equipo-course-select';
+  select.className = 'btn-switch-select';
+
+  const options = [
+    { value: 'sobre', text: 'Sobre Nosotros' },
+    { value: 'dev', text: 'Desarrollo de Software' },
+    { value: 'design', text: 'Diseño Gráfico' }
+  ];
+
+  options.forEach(opt => {
+    const o = document.createElement('option');
+    o.value = opt.value;
+    o.textContent = opt.text;
+    select.appendChild(o);
+  });
+
+  // Insertar el select en el switcher
+  switcher.insertBefore(select, switcher.firstChild);
+
+  const equipoContainer = document.getElementById('equipo-container');
+  function updateVisibleCards(value) {
+    if (!equipoContainer) return;
+    const glenn = document.getElementById('card-glenn');
+    const tania = document.getElementById('card-tania');
+    const jose = document.getElementById('card-jose');
+
+    // Mostrar u ocultar según selección
+    if (value === 'dev') {
+      if (glenn) glenn.style.display = '';
+      if (tania) tania.style.display = 'none';
+      if (jose) jose.style.display = 'none';
+    } else if (value === 'design') {
+      if (glenn) glenn.style.display = 'none';
+      if (tania) tania.style.display = '';
+      if (jose) jose.style.display = 'none';
+    } else {
+      // sobre: mostrar todos
+      if (glenn) glenn.style.display = '';
+      if (tania) tania.style.display = '';
+      if (jose) jose.style.display = '';
+    }
+  }
+
+  // Evento al cambiar la opción
+  select.addEventListener('change', (e) => {
+    updateVisibleCards(e.target.value);
+  });
+
+  // Inicializar estado (mantener 'Sobre Nosotros' activo por defecto)
+  updateVisibleCards(select.value);
+}
+
+// Llamar initEquipoSwitcher cuando el DOM esté listo (ya se llama a otros init en DOMContentLoaded)
+document.addEventListener('DOMContentLoaded', function () {
+  try { initEquipoSwitcher(); } catch (err) { console.error('initEquipoSwitcher error', err); }
+});
+
+// Inserta imágenes en las tarjetas del equipo (card-glenn, card-tania, card-jose)
+function removeTeamImages() {
+  // Elimina cualquier imagen añadida con la clase team-avatar en las tarjetas del equipo
+  const imgs = document.querySelectorAll('.team-avatar');
+  imgs.forEach(img => img.remove());
 }
 
 window.addEventListener("load", () => {
