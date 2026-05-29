@@ -740,6 +740,53 @@ body {
 
 /*loader de botón cargando*/
 
+/* ============================================================
+   UNIFICAR BOTONES — todos usan la misma estética
+   Sobrescribe estilos únicos (logout, back, cat, switch, action, modal)
+   para que todos los botones se vean iguales en todas las vistas.
+============================================================ */
+.unified-btn, button, .btn-logout, .btn-back, .btn-cat, .btn-switch,
+.btn-change-cat, .action-btn, .btn-secondary, .btn-danger,
+.category-switcher .btn-switch, .modal-buttons .btn-primary,
+.modal-buttons .btn-secondary {
+  display: inline-block;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, var(--mint), var(--mint-dark));
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none !important;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition);
+  box-shadow: 0 6px 22px rgba(30,100,70,.18);
+}
+
+.unified-btn:hover, button:hover, .btn-logout:hover, .btn-back:hover,
+.btn-cat:hover, .btn-switch:hover, .btn-change-cat:hover, .action-btn:hover,
+.btn-secondary:hover, .btn-danger:hover, .category-switcher .btn-switch:hover,
+.modal-buttons .btn-primary:hover, .modal-buttons .btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(30,100,70,.28);
+}
+
+.unified-btn:active, button:active, .btn-logout:active, .btn-back:active,
+.btn-cat:active, .btn-switch:active, .btn-change-cat:active, .action-btn:active,
+.btn-secondary:active, .btn-danger:active, .category-switcher .btn-switch:active,
+.modal-buttons .btn-primary:active, .modal-buttons .btn-secondary:active {
+  transform: scale(.98);
+}
+
+/* Ajustes puntuales: mantener ancho completo en botones de formulario principales */
+.login-card .btn-primary, .enroll-btn, .payment-form-wrap .btn-primary {
+  width: 100%;
+}
+
+/* Asegurar que botones dentro de .course-actions mantengan tamaño razonable */
+.course-actions .action-btn { width: 88%; }
+
+
 .loader {
   position: fixed;
   top: 0;

@@ -656,7 +656,7 @@ const COURSES_DB = {
         shortDesc: "Construye marcas sólidas y memorables.",
         desc: "Aprende a crear identidades de marca desde cero: concepto, naming, logotipo, paleta de colores y aplicaciones visuales.",
         price: "$320.000 COP",
-        video: "https://www.youtube.com/embed/3yqSGhWkLIo",
+        video: "https://www.youtube.com/embed/Fq7kE3mRx5c?si=HQswYOlXAd4HUbW0",
         teacher: {
           name: "Laura Gómez",
           bio: "Especialista en branding con experiencia en startups tecnológicas y marcas internacionales. Ha liderado procesos de identidad para más de 100 empresas.",
@@ -684,7 +684,7 @@ const COURSES_DB = {
         shortDesc: "Animación para contenido digital.",
         desc: "Aprende animación gráfica usando After Effects: transiciones, texto animado, motion branding y contenido para redes sociales.",
         price: "$380.000 COP",
-        video: "https://www.youtube.com/embed/U3nMaaH2Y68",
+        video: "https://www.youtube.com/embed/bXUfCy9kF94?si=TopA3zluXN072u1a",
         teacher: {
           name: "Sebastián Torres",
           bio: "Motion designer con proyectos en publicidad digital y televisión. Especialista en animación 2D y storytelling visual.",
@@ -712,7 +712,7 @@ const COURSES_DB = {
         shortDesc: "Captura y edita imágenes profesionales.",
         desc: "Aprende composición, iluminación, manejo de cámara y edición básica para crear fotografías impactantes.",
         price: "$260.000 COP",
-        video: "https://www.youtube.com/embed/mX5d2E2Kzls",
+        video: "https://www.youtube.com/embed/zwR8rZo5RYI?si=QQ7LeVvaACkL2TMI",
         teacher: {
           name: "Juan Pérez",
           bio: "Fotógrafo profesional con experiencia en moda, retrato y fotografía comercial. Ha trabajado con marcas reconocidas.",
@@ -740,7 +740,7 @@ const COURSES_DB = {
         shortDesc: "Diseña empaques atractivos y funcionales.",
         desc: "Aprende a diseñar envases y empaques que comuniquen valor de marca. Incluye conceptos de branding, materiales, impresión y experiencia del usuario.",
         price: "$270.000 COP",
-        video: "https://www.youtube.com/embed/8jV7Iv7ZfLw",
+        video: "https://www.youtube.com/embed/2JqltICJ-54?si=H7S9FaZwuBkK9Nzq",
         teacher: {
           name: "María Fernanda López",
           bio: "Diseñadora industrial con enfoque en packaging y experiencia en productos de consumo masivo. Ha desarrollado soluciones para marcas internacionales.",
@@ -754,7 +754,7 @@ const COURSES_DB = {
         shortDesc: "Maquetación de revistas y publicaciones digitales.",
         desc: "Aprende a diseñar revistas, libros y publicaciones digitales. Maneja retículas, jerarquía visual y herramientas como InDesign.",
         price: "$310.000 COP",
-        video: "https://www.youtube.com/embed/vmM3t1bYk0o",
+        video: "https://www.youtube.com/embed/FnTmhVC4vJE?si=ihK9cj7W78aeE4hZ",
         teacher: {
           name: "Alejandro Castro",
           bio: "Diseñador editorial con más de 10 años de experiencia en revistas, libros y medios digitales. Especialista en composición y narrativa visual.",
@@ -1405,33 +1405,9 @@ function initEquipoSwitcher() {
   const switcher = document.querySelector('#view-equipo .category-switcher');
   if (!switcher) return;
 
-  // Ocultar los botones existentes (no modificamos el HTML original, solo los ocultamos)
+  // Mostrar los botones existentes y añadir listeners para filtrar
   const btns = switcher.querySelectorAll('.btn-switch');
-  btns.forEach(b => b.style.display = 'none');
-
-  // Evitar crear el select si ya existe (por recargas múltiples)
-  if (document.getElementById('equipo-course-select')) return;
-
-  // Crear el select desplegable
-  const select = document.createElement('select');
-  select.id = 'equipo-course-select';
-  select.className = 'btn-switch-select';
-
-  const options = [
-    { value: 'sobre', text: 'Sobre Nosotros' },
-    { value: 'dev', text: 'Desarrollo de Software' },
-    { value: 'design', text: 'Diseño Gráfico' }
-  ];
-
-  options.forEach(opt => {
-    const o = document.createElement('option');
-    o.value = opt.value;
-    o.textContent = opt.text;
-    select.appendChild(o);
-  });
-
-  // Insertar el select en el switcher
-  switcher.insertBefore(select, switcher.firstChild);
+  btns.forEach(b => b.style.display = 'inline-block');
 
   const equipoContainer = document.getElementById('equipo-container');
   function updateVisibleCards(value) {
@@ -1440,7 +1416,6 @@ function initEquipoSwitcher() {
     const tania = document.getElementById('card-tania');
     const jose = document.getElementById('card-jose');
 
-    // Mostrar u ocultar según selección
     if (value === 'dev') {
       if (glenn) glenn.style.display = '';
       if (tania) tania.style.display = 'none';
@@ -1450,20 +1425,42 @@ function initEquipoSwitcher() {
       if (tania) tania.style.display = '';
       if (jose) jose.style.display = 'none';
     } else {
-      // sobre: mostrar todos
       if (glenn) glenn.style.display = '';
       if (tania) tania.style.display = '';
       if (jose) jose.style.display = '';
     }
   }
 
-  // Evento al cambiar la opción
-  select.addEventListener('change', (e) => {
-    updateVisibleCards(e.target.value);
+  // Asignar comportamiento a cada botón
+  btns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // Evitar que el click alcance elementos debajo (cards)
+      e.stopPropagation();
+      e.preventDefault();
+
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const text = btn.textContent.trim().toLowerCase();
+      if (text.includes('desarrollo')) {
+        // Navegar a la lista de cursos de Desarrollo
+        appState.currentCategory = 'dev';
+        showView('view-courses');
+        renderCourses('dev');
+      } else if (text.includes('diseño') || text.includes('diseno')) {
+        // Navegar a la lista de cursos de Diseño
+        appState.currentCategory = 'design';
+        showView('view-courses');
+        renderCourses('design');
+      } else {
+        // Mantener en Sobre Nosotros y mostrar todas las tarjetas
+        updateVisibleCards('sobre');
+      }
+    });
   });
 
-  // Inicializar estado (mantener 'Sobre Nosotros' activo por defecto)
-  updateVisibleCards(select.value);
+  // Inicializar mostrando todos (equivalente a 'Sobre Nosotros')
+  updateVisibleCards('sobre');
 }
 
 // Llamar initEquipoSwitcher cuando el DOM esté listo (ya se llama a otros init en DOMContentLoaded)
@@ -1484,7 +1481,7 @@ window.addEventListener("load", () => {
 
   setTimeout(() => {
     hideLoader(); // 👈 lo oculta después de 400ms
-  }, 400);
+  }, 400);//
 
 });
 
