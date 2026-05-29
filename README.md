@@ -19,9 +19,9 @@ EDUCLIC es una plataforma educativa desarrollada como proyecto académico, enfoc
 Aplicar conceptos de desarrollo web frontend, trabajo colaborativo con GitHub y organización de proyectos reales mediante control de versiones.
 
 ## Integrantes
-- Jose
-- [Nombre compañero 1]
-- [Nombre compañero 2]
+- Jose Saez
+- Tania Alzate
+- Glen Alvarez
 
 ## Estado del proyecto
 Proyecto en desarrollo.
